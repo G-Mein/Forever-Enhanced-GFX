@@ -1,52 +1,54 @@
 # EnhancedGFX (WoW Forever)
 
-Addon fuer WoW Forever (`1.60.1` / `Interface: 16001`) zur bequemen Steuerung versteckter und erweiterter Grafik-CVars ueber Schieberegler, Schalter und Auswahlmenues unter **Optionen -> AddOns -> EnhancedGFX** mit deutschen Erklaerungen zu Wirkung, Standardwert, Empfehlung und FPS-Einfluss.
+Addon for WoW Forever (`1.60.1` / `Interface: 16001`) to conveniently control hidden and advanced graphics CVars via sliders, checkboxes, and dropdowns under **Options -> AddOns -> EnhancedGFX**, complete with clear explanations of effect, default value, recommendation, and FPS impact.
 
-## Installation & Start
+- **Repository:** https://github.com/G-Mein/Forever-Enhanced-GFX
+- **Languages (5 Locales):** English (`enUS`/`enGB`, default), German (`deDE`), Spanish (`esES`/`esMX`), French (`frFR`), and Russian (`ruRU`), including localized TOC notes.
 
-- Zielpfad: `_forever_\Interface\AddOns\EnhancedGFX\`
-- Im Spiel `/reload` ausfuehren (oder Addon in der Addon-Liste aktivieren)
-- Oeffnen: **Esc -> Optionen -> AddOns -> EnhancedGFX**, per **Minimap-Symbol** (Linksklick: Einstellungen, Rechtsklick: Status, Ziehen: Position), **Addon-Compartment** oder `/egfx`
+## Installation & Getting Started
 
-## Artwork & Minimap-Symbol
+- Install via the CurseForge App, or copy the `EnhancedGFX` folder into `<WoW>\_forever_\Interface\AddOns\EnhancedGFX\`
+- Run `/reload` in-game (or enable the addon in the AddOns list)
+- Open via **Esc -> Options -> AddOns -> EnhancedGFX**, the **Minimap Button** (Left-click: Settings, Right-click: Status, Drag: Reposition), **Addon Compartment**, or `/egfx`
 
-- `EnhancedGFX.png`: Optimiertes Warcraft-Medaillon-Logo (`512x512` PNG, CurseForge-ready)
-- `logo.tga`: Unkomprimierte `256x256` 32-Bit-BGRA-Textur mit runder Alpha-Maske fuer Minimap-Symbol, Addon-Liste (`IconTexture`) und Addon-Compartment
-- Anzeige in **Optionen -> AddOns -> EnhancedGFX** (`Minimap-Symbol anzeigen`) oder per `/egfx minimap` schaltbar
-- **5 Sprachen:** Englisch (`enUS`/`enGB`, Standard), Deutsch (`deDE`), Spanisch (`esES`/`esMX`), Franzoesisch (`frFR`) und Russisch (`ruRU`) inkl. lokalisierter TOC-Notes.
-- **Einheitliche Slider-UX:** Jeder Regler (inkl. intern invertierter CVars wie `lodObjectCullSize`, `lodObjectMinSize`, `ResampleSharpness`, `worldBaseMip`, `spellClutter` usw.) liegt links auf Performance/Niedrig und rechts auf bester Qualitaet.
-- **CurseForge-Packaging:** `.pkgmeta` (`package-as: EnhancedGFX`, `manual-changelog: CHANGELOG.md`) ist vorbereitet; nach Repo-/CurseForge-Anlage nur noch `X-Website` und `X-Curse-Project-ID` in `EnhancedGFX.toc` einkommentieren.
+## Artwork, UX & Packaging
 
-## Kategorien (74 verifizierte CVars)
+- `EnhancedGFX.png`: Optimized Warcraft medallion logo (`512x512` PNG, CurseForge-ready)
+- `logo.tga`: Uncompressed `256x256` 32-bit BGRA texture with circular alpha mask for minimap button, AddOns list (`IconTexture`), and Addon Compartment
+- Minimap button visibility can be toggled in **Options -> AddOns -> EnhancedGFX** (`Show Minimap Button`) or via `/egfx minimap`
+- **Unified Slider UX:** Every slider (including internally inverted CVars such as `lodObjectCullSize`, `lodObjectMinSize`, `ResampleSharpness`, `worldBaseMip`, `spellClutter`, etc.) places performance/lowest on the left and highest quality on the right.
+- **CurseForge Packaging:** `.pkgmeta` (`package-as: EnhancedGFX`, `manual-changelog: CHANGELOG.md`) and `X-Website` are configured; after CurseForge project creation, uncomment `X-Curse-Project-ID` in `EnhancedGFX.toc`.
 
-1. **Boden & Vegetation** (`groundEffectDensity`, `groundEffectDist`, `groundEffectFade`)
-2. **Sichtweite & Details (LOD)** (`farclip`, `horizonStart`, `horizonClip`, `terrainLodDist`, `TerrainLodDiv`, `wmoLodDist`, `wmoDoodadDist`, `lodObjectFadeScale`, `lodObjectCullSize`, `lodObjectMinSize`, `lodObjectCullDist`, `doodadLodScale`, `entityLodDist`)
-3. **Wasser & Reflexionen** (`reflectionMode`, `waterDetail`, `pbrLiquidDetail`, `rippleDetail`, `refraction`, `reflectionDownscale`)
-4. **Licht, Schatten & Nebel** (`giQuality`, `graphicsLightMode`, `SSAO`, `sunShafts`, `volumeFog`, `volumeFogLevel`, `volumeFogInterior`, `bloomEnable`, `bloomUserMult`, `clusteredShading`, `specular`, `shadowMode`, `shadowTextureSize`, `shadowNumCascades`, `shadowSoft`, `shadowBlendCascades`, `entityShadowFadeScale`, `shadowRt`)
-5. **Wetter, Partikel & Effekte** (`weatherDensity`, `SkyCloudLOD`, `particleDensity`, `particleMTDensity`, `particleOverrideScale`, `particulatesEnabled`, `projectedTextures`, `spellClutter`, `physicsLevel`, `ffxGlow`, `ffxDeath`, `ffxNether`, `Outline`, `OutlineEngineMode`, `outlineModeShowLootEffectWhenDisabled`)
-6. **Schaerfe, Anti-Aliasing & Bild** (`ResampleAlwaysSharpen`, `ResampleSharpness`, `ResampleQuality`, `RenderScale`, `ffxAntiAliasingMode`, `CMAA2Quality`, `CMAA2ExtraSharpness`, `textureFilteringMode`, `worldBaseMip`, `terrainMipLevel`, `componentTextureLevel`, `worldPreloadHighResTextures`, `vrsValar`, `animFrameSkipLOD`, `Gamma`, `Contrast`, `Brightness`, `cameraDistanceMaxZoomFactor`, `violenceLevel`)
+## Categories (74 Verified CVars)
 
-## Presets & Schutzfunktionen
+1. **Ground & Vegetation** (`groundEffectDensity`, `groundEffectDist`, `groundEffectFade`)
+2. **View Distance & Details (LOD)** (`farclip`, `horizonStart`, `horizonClip`, `terrainLodDist`, `TerrainLodDiv`, `wmoLodDist`, `wmoDoodadDist`, `lodObjectFadeScale`, `lodObjectCullSize`, `lodObjectMinSize`, `lodObjectCullDist`, `doodadLodScale`, `entityLodDist`)
+3. **Water & Reflections** (`reflectionMode`, `waterDetail`, `pbrLiquidDetail`, `rippleDetail`, `refraction`, `reflectionDownscale`)
+4. **Lighting, Shadows & Fog** (`giQuality`, `graphicsLightMode`, `SSAO`, `sunShafts`, `volumeFog`, `volumeFogLevel`, `volumeFogInterior`, `bloomEnable`, `bloomUserMult`, `clusteredShading`, `specular`, `shadowMode`, `shadowTextureSize`, `shadowNumCascades`, `shadowSoft`, `shadowBlendCascades`, `entityShadowFadeScale`, `shadowRt`)
+5. **Weather, Particles & Effects** (`weatherDensity`, `SkyCloudLOD`, `particleDensity`, `particleMTDensity`, `particleOverrideScale`, `particulatesEnabled`, `projectedTextures`, `spellClutter`, `physicsLevel`, `ffxGlow`, `ffxDeath`, `ffxNether`, `Outline`, `OutlineEngineMode`, `outlineModeShowLootEffectWhenDisabled`)
+6. **Sharpness, Anti-Aliasing & Image** (`ResampleAlwaysSharpen`, `ResampleSharpness`, `ResampleQuality`, `RenderScale`, `ffxAntiAliasingMode`, `CMAA2Quality`, `CMAA2ExtraSharpness`, `textureFilteringMode`, `worldBaseMip`, `terrainMipLevel`, `componentTextureLevel`, `worldPreloadHighResTextures`, `vrsValar`, `animFrameSkipLOD`, `Gamma`, `Contrast`, `Brightness`, `cameraDistanceMaxZoomFactor`, `violenceLevel`)
 
-- **Ultra+ (Empfohlen):** Alle 9 bekannten Forever-Ultra-Tweaks plus abgestimmte Sichtweite, GI, SSAO, Schatten, Partikel und FSR-Schaerfe.
-- **Max Immersion (Extrem):** Maximale Sichtweiten, 4096px-Schatten und volle Zaubereffekte (ohne Raytracing/Supersampling).
-- **Ausgewogen (Mittel-Hoch):** Deutlich besseres Bild bei moderater GPU-/CPU-Last.
-- **Performance (FPS-Fokus):** Hohe Bildraten mit aktiver FSR-Schaerfe und 8x AF.
-- **Eigenes Profil & Wetter/Nebel-Aus:** Aktuelle Grafikeinstellungen per 1-Klick (`Profil speichern` / `/egfx save`) in `EnhancedGFXDB.userProfile` sichern und jederzeit laden (`Profil laden` / `/egfx load`); Wetter, Nebel, Wolken, Glow und Bloom per 1-Klick (`Wetter & Nebel ausschalten` / `/egfx clearweather`) deaktivieren.
-- **Backup & Reset:** Speichert beim ersten Start den Ausgangszustand (`EnhancedGFXDB.backup`); jederzeit wiederherstellbar.
-- **Automatik:** Optionales Anwenden beim Login (inkl. 5s-Nachlauf), Schutz gegen Blizzard-Grafikpresets via `CVAR_UPDATE` und optionale Spiegelung auf 44 `RAID*`-CVars.
+## Presets & Safety Features
 
-## Slash-Befehle
+- **Ultra+ (Recommended):** All 9 proven Forever Ultra tweaks plus balanced view distance, GI, SSAO, shadows, particles, and FSR sharpening.
+- **Max Immersion (Extreme):** Maximum view distances, 4096px shadows, and full spell effects (without raytracing or supersampling).
+- **Balanced (Medium-High):** Noticeably sharper visuals with moderate GPU/CPU load.
+- **Performance (FPS Focus):** High frame rates with active FSR sharpening and 8x AF.
+- **Custom Profile & Disable Weather/Fog:** Save your current graphics settings in 1 click (`Save Profile` / `/egfx save`) into `EnhancedGFXDB.userProfile` and restore anytime (`Load Profile` / `/egfx load`); disable weather, fog, clouds, glow, and bloom in 1 click (`Disable Weather & Fog` / `/egfx clearweather`).
+- **Backup & Reset:** Captures your initial state on first launch (`EnhancedGFXDB.backup`); restorable at any time.
+- **Automation:** Optional login reapply (including 5s follow-up), protection against Blizzard graphics presets via `CVAR_UPDATE`, and optional mirroring to 44 `RAID*` CVars.
 
-- `/egfx` oder `/enhancedgfx` -> Einstellungen oeffnen
-- `/egfx preset <ultra|max|balanced|performance>` -> Preset anwenden
-- `/egfx save` -> Aktuelle Grafikeinstellungen als eigenes Profil speichern
-- `/egfx load` -> Gespeichertes eigenes Profil laden
-- `/egfx clearweather` -> Wetter, Nebel, Wolken, Glow und Bloom mit einem Klick ausschalten
-- `/egfx status` -> Anzahl unterstuetzter CVars, Overrides und Schutzflags
-- `/egfx diff` -> Abweichungen vom WoW-Standard auflisten
-- `/egfx info <cvar>` -> Erklaerung, aktueller Wert, Standard und Konsolenbefehl
-- `/egfx backup` -> Backup wiederherstellen
-- `/egfx reset` -> Alle verwalteten CVars auf WoW-Standard zuruecksetzen
-- `/egfx minimap` -> Minimap-Symbol ein-/ausblenden
-- `/egfx help` -> Befehlsuebersicht anzeigen
+## Slash Commands
+
+- `/egfx` or `/enhancedgfx` -> Open settings
+- `/egfx preset <ultra|max|balanced|performance>` -> Apply preset
+- `/egfx save` -> Save current graphics settings as custom profile
+- `/egfx load` -> Load saved custom profile
+- `/egfx clearweather` -> Disable weather, fog, clouds, glow, and bloom in one click
+- `/egfx status` -> Show supported CVar count, overrides, and protection flags
+- `/egfx diff` -> List deviations from WoW defaults
+- `/egfx info <cvar>` -> Show description, current value, default, and console command
+- `/egfx backup` -> Restore initial backup
+- `/egfx reset` -> Reset all managed CVars to WoW defaults
+- `/egfx minimap` -> Show/hide minimap button
+- `/egfx help` -> Display command overview
