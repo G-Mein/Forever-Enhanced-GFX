@@ -1,14 +1,22 @@
 ## Interface: 16001
 ## Title: |cff00ccffEnhanced|rGFX
-## Notes: Erweiterte Grafikeinstellungen per Schieberegler mit Erklärungen für WoW Forever.
-## Author: EnhancedGFX
-## Version: 1.1.0
+## Notes: Advanced graphics sliders, presets, custom profile saving, weather/fog disable, and unified performance-to-quality UX for WoW Forever.
+## Notes-deDE: Erweiterte Grafikeinstellungen per Schieberegler, Presets, Profil-Speicherung, Wetter-/Nebel-Deaktivierung und einheitlicher Regler-UX für WoW Forever.
+## Notes-esES: Ajustes gráficos avanzados con controles deslizantes, perfiles, guardado de perfil propio y desactivación de clima/niebla para WoW Forever.
+## Notes-esMX: Ajustes gráficos avanzados con controles deslizantes, perfiles, guardado de perfil propio y desactivación de clima/niebla para WoW Forever.
+## Notes-frFR: Paramètres graphiques avancés par curseurs, préréglages, sauvegarde de profil et désactivation météo/brouillard pour WoW Forever.
+## Notes-ruRU: Расширенные настройки графики с ползунками, пресетами, сохранением профиля и отключением погоды/тумана для WoW Forever.
+## Author: G-Mein
+## Version: 1.2.0
+## X-Website: https://github.com/G-Mein/Forever-Enhanced-GFX
+# ## X-Curse-Project-ID: YOUR_PROJECT_ID
 ## IconTexture: Interface\AddOns\EnhancedGFX\logo
 ## AddonCompartmentFunc: EnhancedGFX_OnAddonCompartmentClick
 ## AddonCompartmentFuncOnEnter: EnhancedGFX_OnAddonCompartmentEnter
 ## AddonCompartmentFuncOnLeave: EnhancedGFX_OnAddonCompartmentLeave
 ## SavedVariables: EnhancedGFXDB
 
+Locale.lua
 Data.lua
 Engine.lua
 Options.lua

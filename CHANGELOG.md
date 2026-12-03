@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.0 - 2026-12-03
+
+### Hinzugefuegt
+- Vollstaendige 5-Sprachen-Lokalisierung (`Locale.lua` + TOC `Notes-*`) fuer Englisch (`enUS`/`enGB`), Deutsch (`deDE`), Spanisch (`esES`/`esMX`), Franzoesisch (`frFR`) und Russisch (`ruRU`).
+- Explizite Profil-Speicherung und -Wiederherstellung (`EnhancedGFXDB.userProfile`) ueber Buttons (`Profil speichern` / `Profil laden`) und Slash-Befehle (`/egfx save`, `/egfx load`).
+- 1-Klick-Deaktivierung fuer Wetter-, Nebel- und Atmosphaere-Effekte (`weatherDensity`, `SkyCloudLOD`, `volumeFog`, `volumeFogLevel`, `volumeFogInterior`, `ffxGlow`, `ffxDeath`, `ffxNether`, `sunShafts`, `bloomEnable`) per Button und `/egfx clearweather`.
+- Neuer verifizierter CVar `SkyCloudLOD` (Himmel & Wolken-Detail) symmetrisch in allen 4 Presets.
+- CurseForge-Packaging vorbereitet (`.pkgmeta`, `EnhancedGFX.png` als optimiertes `512x512`-Logo, vorbereitete `X-Website`/`X-Curse-Project-ID`-Header in `EnhancedGFX.toc`).
+
+### Geaendert
+- Einheitliche Slider-UX ueber alle 9 intern invertierten Regler (`lodObjectCullSize`, `lodObjectMinSize`, `reflectionDownscale`, `ResampleSharpness`, `worldBaseMip`, `terrainMipLevel`, `componentTextureLevel`, `vrsValar`, `spellClutter`): links = performanteste/niedrigste Stufe, rechts = beste/hoechste Qualitaet.
+
 ## 1.1.0 - 2026-11-24
 
 ### Hinzugefuegt

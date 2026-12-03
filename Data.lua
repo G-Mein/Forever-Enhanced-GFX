@@ -1,45 +1,46 @@
 local _, ns = ...
+local L = ns.L
 
 ns.FPS_LABELS = {
-	none = "|cff55ff55Keiner|r",
-	low = "|cff88ff88Gering|r",
-	low_med = "|cffccff66Gering–Mittel|r",
-	med = "|cffffdd44Mittel|r",
-	med_high = "|cffffaa33Mittel–Hoch|r",
-	high = "|cffff6633Hoch|r",
-	very_high = "|cffff3333Sehr hoch|r",
+	none = L["FPS_NONE"],
+	low = L["FPS_LOW"],
+	low_med = L["FPS_LOW_MED"],
+	med = L["FPS_MED"],
+	med_high = L["FPS_MED_HIGH"],
+	high = L["FPS_HIGH"],
+	very_high = L["FPS_VERY_HIGH"],
 }
 
 ns.CATEGORIES = {
 	{
 		id = "ground",
-		name = "Boden & Vegetation",
-		desc = "Dichte, Sichtweite und sanftes Ausblenden von Gras, Blumen und Bodenbewuchs.",
+		name = L["CAT_GROUND_NAME"],
+		desc = L["CAT_GROUND_DESC"],
 	},
 	{
 		id = "lod",
-		name = "Sichtweite & Details (LOD)",
-		desc = "Farclip, Horizont, Terrain-Detailgrad, Gebäude (WMO), Requisiten (Doodads) und Objekt-Ausblendung.",
+		name = L["CAT_LOD_NAME"],
+		desc = L["CAT_LOD_DESC"],
 	},
 	{
 		id = "water",
-		name = "Wasser & Reflexionen",
-		desc = "Wasserqualität, PBR-Flüssigkeiten, Reflexionen, Wellenringe und Lichtbrechung.",
+		name = L["CAT_WATER_NAME"],
+		desc = L["CAT_WATER_DESC"],
 	},
 	{
 		id = "lighting",
-		name = "Licht, Schatten & Nebel",
-		desc = "Globale Beleuchtung (GI), SSAO, Sonnenstrahlen, volumetrischer Nebel, Bloom und Schattenqualität.",
+		name = L["CAT_LIGHTING_NAME"],
+		desc = L["CAT_LIGHTING_DESC"],
 	},
 	{
 		id = "effects",
-		name = "Wetter, Partikel & Effekte",
-		desc = "Wetterdichte, Partikel, Zaubereffekte, Physik, Vollbild-Effekte (FFX) und Umrisse.",
+		name = L["CAT_EFFECTS_NAME"],
+		desc = L["CAT_EFFECTS_DESC"],
 	},
 	{
 		id = "sharp",
-		name = "Schärfe, Anti-Aliasing & Bild",
-		desc = "FSR-Schärfung, Render-Skalierung, Kantenglättung (FXAA/CMAA2), Texturfilterung, VRS, Gamma und Kamera.",
+		name = L["CAT_SHARP_NAME"],
+		desc = L["CAT_SHARP_DESC"],
 	},
 }
 
@@ -718,6 +719,21 @@ ns.CVARS = {
 		raidCVar = "RAIDweatherDensity",
 	},
 	{
+		cvar = "SkyCloudLOD",
+		category = "effects",
+		section = "Wetter, Partikel & Zauber",
+		type = "slider",
+		label = L["CVAR_SKYCLOUD_LABEL"],
+		desc = L["CVAR_SKYCLOUD_DESC"],
+		fpsImpact = "low",
+		min = 0,
+		max = 3,
+		step = 1,
+		precision = 0,
+		recommended = 3,
+		fallbackDefault = 1,
+	},
+	{
 		cvar = "particleDensity",
 		category = "effects",
 		section = "Wetter, Partikel & Zauber",
@@ -803,6 +819,8 @@ ns.CVARS = {
 		max = 100,
 		step = 1,
 		precision = 0,
+		inverted = true,
+		zeroIsMaxWithAuto = true,
 		valueLabels = { [-1] = "Auto", [0] = "Alle" },
 		recommended = -1,
 		fallbackDefault = -1,
@@ -1211,9 +1229,9 @@ ns.CVARS = {
 ns.PRESETS = {
 	{
 		id = "ultra",
-		name = "Ultra+ (Empfohlen)",
-		buttonText = "Anwenden",
-		desc = "Aktiviert alle 9 bekannten Forever-Ultra-Tweaks (groundEffectDensity 256, groundEffectFade 370, groundEffectDist 500, lodObjectFadeScale 200, lodObjectCullSize 8, terrainLodDist 1000, ResampleAlwaysSharpen 1, reflectionMode 3, weatherDensity 3) plus abgestimmte Sichtweite, GI, SSAO, Schatten, Partikel und maximale Schärfe.",
+		name = L["PRESET_ULTRA_NAME"],
+		buttonText = L["PRESET_BTN"],
+		desc = L["PRESET_ULTRA_DESC"],
 		values = {
 			groundEffectDensity = 256,
 			groundEffectDist = 500,
@@ -1256,6 +1274,7 @@ ns.PRESETS = {
 			entityShadowFadeScale = 50,
 			shadowRt = 0,
 			weatherDensity = 3,
+			SkyCloudLOD = 3,
 			particleDensity = 100,
 			particleMTDensity = 100,
 			particleOverrideScale = 1.0,
@@ -1281,9 +1300,9 @@ ns.PRESETS = {
 	},
 	{
 		id = "max",
-		name = "Max Immersion (Extrem)",
-		buttonText = "Anwenden",
-		desc = "Schraubt Sichtweite, Bewuchs, LOD-Distanzen, 4096px-Schatten und alle Zaubereffekte (spellClutter 0) über Ultra+ hinaus an die Grenze. ACHTUNG: Sehr hoher CPU-/GPU-Bedarf! Raytracing und RenderScale über 100% bleiben zur Stabilität unangetastet.",
+		name = L["PRESET_MAX_NAME"],
+		buttonText = L["PRESET_BTN"],
+		desc = L["PRESET_MAX_DESC"],
 		values = {
 			groundEffectDensity = 256,
 			groundEffectDist = 600,
@@ -1326,6 +1345,7 @@ ns.PRESETS = {
 			entityShadowFadeScale = 100,
 			shadowRt = 0,
 			weatherDensity = 3,
+			SkyCloudLOD = 3,
 			particleDensity = 100,
 			particleMTDensity = 100,
 			particleOverrideScale = 1.0,
@@ -1351,9 +1371,9 @@ ns.PRESETS = {
 	},
 	{
 		id = "balanced",
-		name = "Ausgewogen (Mittel–Hoch)",
-		buttonText = "Anwenden",
-		desc = "Sichtbar schärferes und detaillierteres Bild (128 Gras-Dichte, 150% LOD, FSR-Schärfung, volles Wetter und gute Schatten), aber mit deutlich geringerer Last als Ultra+ für flüssige FPS.",
+		name = L["PRESET_BALANCED_NAME"],
+		buttonText = L["PRESET_BTN"],
+		desc = L["PRESET_BALANCED_DESC"],
 		values = {
 			groundEffectDensity = 128,
 			groundEffectDist = 300,
@@ -1396,6 +1416,7 @@ ns.PRESETS = {
 			entityShadowFadeScale = 35,
 			shadowRt = 0,
 			weatherDensity = 3,
+			SkyCloudLOD = 2,
 			particleDensity = 80,
 			particleMTDensity = 80,
 			particleOverrideScale = 1.0,
@@ -1421,9 +1442,9 @@ ns.PRESETS = {
 	},
 	{
 		id = "performance",
-		name = "Performance (FPS-Fokus)",
-		buttonText = "Anwenden",
-		desc = "Optimiert für hohe Bildraten in Städten und Raids, behält aber die FSR-Schärfung und 8x-Anisotropie bei, damit das Bild nicht matschig wirkt.",
+		name = L["PRESET_PERF_NAME"],
+		buttonText = L["PRESET_BTN"],
+		desc = L["PRESET_PERF_DESC"],
 		values = {
 			groundEffectDensity = 48,
 			groundEffectDist = 150,
@@ -1466,6 +1487,7 @@ ns.PRESETS = {
 			entityShadowFadeScale = 20,
 			shadowRt = 0,
 			weatherDensity = 1,
+			SkyCloudLOD = 0,
 			particleDensity = 50,
 			particleMTDensity = 50,
 			particleOverrideScale = 1.0,
@@ -1489,6 +1511,34 @@ ns.PRESETS = {
 			animFrameSkipLOD = true,
 		},
 	},
+}
+
+ns.WEATHER_FOG_DISABLE_VALUES = {
+	weatherDensity = 0,
+	SkyCloudLOD = 0,
+	volumeFog = false,
+	volumeFogLevel = 0,
+	volumeFogInterior = false,
+	ffxGlow = false,
+	ffxDeath = false,
+	ffxNether = false,
+	sunShafts = 0,
+	bloomEnable = false,
+}
+
+ns.SECTION_LABELS = {
+	["Bodenbewuchs & Gras"] = L["SEC_GROUND"],
+	["Sichtweite & Horizont"] = L["SEC_VIEW"],
+	["Terrain & Gebäude (WMO)"] = L["SEC_TERRAIN"],
+	["Objekte, Requisiten & Figuren (LOD)"] = L["SEC_LOD"],
+	["Wasser & Reflexionen"] = L["SEC_WATER"],
+	["Beleuchtung, Nebel & Bloom"] = L["SEC_LIGHT"],
+	["Schatten"] = L["SEC_SHADOW"],
+	["Wetter, Partikel & Zauber"] = L["SEC_WEATHER"],
+	["Physik, Vollbild-Effekte & Umrisse"] = L["SEC_FFX"],
+	["Schärfe, Skalierung & Kantenglättung"] = L["SEC_SHARP"],
+	["Texturen & Performance-Filter"] = L["SEC_TEX"],
+	["Bild, Kamera & Immersion"] = L["SEC_IMAGE"],
 }
 
 ns.WATCHED_PRESET_CVARS = {

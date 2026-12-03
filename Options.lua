@@ -1,4 +1,5 @@
 local _, ns = ...
+local L = ns.L
 
 local Options = {}
 ns.Options = Options
@@ -15,26 +16,64 @@ local function NotifySetting(variable)
 	end
 end
 
+local function ToSliderVal(def, cvarVal)
+	local Engine = ns.Engine
+	local norm = Engine.NormalizeValue(def, cvarVal)
+	if def.inverted and def.type == "slider" and def.min ~= nil and def.max ~= nil then
+		if def.zeroIsMaxWithAuto then
+			if norm == 0 then
+				return def.max
+			elseif norm == -1 then
+				return def.max - 1
+			end
+			return (def.max - 1) - norm
+		end
+		return Engine.Round(def.min + def.max - norm, def.precision or 0)
+	end
+	return norm
+end
+
+local function FromSliderVal(def, sliderVal)
+	local Engine = ns.Engine
+	if def.inverted and def.type == "slider" and def.min ~= nil and def.max ~= nil then
+		local num = tonumber(sliderVal)
+		if not Engine.IsFiniteNumber(num) then
+			return Engine.NormalizeValue(def, def.fallbackDefault)
+		end
+		if def.zeroIsMaxWithAuto then
+			local s = Engine.Round(Engine.Clamp(num, def.min, def.max), 0)
+			if s == def.max then
+				return 0
+			elseif s == def.max - 1 then
+				return -1
+			end
+			return (def.max - 1) - s
+		end
+		return Engine.NormalizeValue(def, def.min + def.max - num)
+	end
+	return Engine.NormalizeValue(def, sliderVal)
+end
+
 local function BuildTooltip(def)
 	local Engine = ns.Engine
 	local lines = {
 		def.desc,
 	}
-	if def.inverted then
-		table.insert(lines, "|cffffcc00Hinweis: Niedrigerer Wert = höhere Qualität/Details!|r")
+	if def.inverted and def.type == "slider" then
+		table.insert(lines, L["TIP_INVERTED_UX"])
 	end
-	table.insert(lines, "|cff88ccffKonsolenbefehl:|r /console " .. def.cvar .. " <wert>")
+	table.insert(lines, string.format(L["TIP_CONSOLE"], def.cvar))
 	table.insert(
 		lines,
 		string.format(
-			"|cffaaaaaaWoW-Standard:|r %s   |cff55ff99Ultra+-Empfehlung:|r %s",
+			L["TIP_DEFAULTS"],
 			Engine.GetRawDefaultDisplay(def),
 			Engine.FormatForDisplay(def, def.recommended)
 		)
 	)
-	table.insert(lines, "|cffffd200FPS-Einfluss:|r " .. (ns.FPS_LABELS[def.fpsImpact] or tostring(def.fpsImpact)))
+	table.insert(lines, string.format(L["TIP_FPS"], ns.FPS_LABELS[def.fpsImpact] or tostring(def.fpsImpact)))
 	if def.raidCVar and Engine.IsCVarSupported(def.raidCVar) then
-		table.insert(lines, "|cff88ccffRaid-CVar:|r " .. def.raidCVar)
+		table.insert(lines, string.format(L["TIP_RAID_CVAR"], def.raidCVar))
 	end
 	return table.concat(lines, "\n")
 end
@@ -55,15 +94,19 @@ end
 local function RegisterCVarControl(category, def)
 	local Engine = ns.Engine
 	local varName = "ENHANCEDGFX_CVAR_" .. string.upper(def.cvar)
-	local defaultVal = Engine.GetDefaultValue(def)
+	local isSlider = (def.type == "slider")
+	local rawDefault = Engine.GetDefaultValue(def)
+	local defaultVal = isSlider and ToSliderVal(def, rawDefault) or rawDefault
 	local tooltip = BuildTooltip(def)
 
 	local function GetValue()
-		return Engine.GetCurrentValue(def)
+		local cur = Engine.GetCurrentValue(def)
+		return isSlider and ToSliderVal(def, cur) or cur
 	end
 
 	local function SetValue(val)
-		Engine.ApplyManagedCVar(def, val, true)
+		local target = isSlider and FromSliderVal(def, val) or val
+		Engine.ApplyManagedCVar(def, target, true)
 	end
 
 	local varType = (def.type == "checkbox") and Settings.VarType.Boolean or Settings.VarType.Number
@@ -84,7 +127,7 @@ local function RegisterCVarControl(category, def)
 		local sliderOpts = Settings.CreateSliderOptions(def.min, def.max, def.step)
 		if MinimalSliderWithSteppersMixin and MinimalSliderWithSteppersMixin.Label then
 			sliderOpts:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right, function(v)
-				return Engine.FormatForDisplay(def, v)
+				return Engine.FormatForDisplay(def, FromSliderVal(def, v))
 			end)
 		end
 		Settings.CreateSlider(category, setting, sliderOpts, tooltip)
@@ -119,7 +162,7 @@ function Options.Init()
 	Options.mainCategory = mainCat
 
 	-- ── 1. Presets & Wiederherstellung ──────────────────────────────────────
-	AddSectionHeader(mainLayout, "Grafik-Presets (1-Klick-Profile)")
+	AddSectionHeader(mainLayout, L["OPT_SEC_PRESETS"])
 	for _, preset in ipairs(ns.PRESETS) do
 		local presetId = preset.id
 		AddButtonRow(mainLayout, preset.name, preset.buttonText, function()
@@ -127,28 +170,58 @@ function Options.Init()
 		end, preset.desc)
 	end
 
+	-- ── 1b. Eigenes Profil & Wetter / Nebel ─────────────────────────────────
+	AddSectionHeader(mainLayout, L["OPT_SEC_QUICK_ACTIONS"])
 	AddButtonRow(
 		mainLayout,
-		"Ursprüngliche Werte (Backup)",
-		"Wiederherstellen",
+		L["OPT_SAVE_PROFILE"],
+		L["OPT_SAVE_PROFILE_BTN"],
+		function()
+			Engine.SaveUserProfile()
+		end,
+		L["OPT_SAVE_PROFILE_TIP"]
+	)
+	AddButtonRow(
+		mainLayout,
+		L["OPT_LOAD_PROFILE"],
+		L["OPT_LOAD_PROFILE_BTN"],
+		function()
+			Engine.LoadUserProfile()
+		end,
+		L["OPT_LOAD_PROFILE_TIP"]
+	)
+	AddButtonRow(
+		mainLayout,
+		L["OPT_CLEAR_WEATHER"],
+		L["OPT_CLEAR_WEATHER_BTN"],
+		function()
+			Engine.DisableWeatherAndFog()
+		end,
+		L["OPT_CLEAR_WEATHER_TIP"]
+	)
+
+	AddButtonRow(
+		mainLayout,
+		L["OPT_BACKUP_ROW"],
+		L["OPT_BACKUP_BTN"],
 		function()
 			Engine.RestoreBackup()
 		end,
-		"Stellt exakt die Grafikwerte wieder her, die beim allerersten Start von EnhancedGFX vor jeder Änderung aktiv waren, und löscht gespeicherte Overrides."
+		L["OPT_BACKUP_TIP"]
 	)
 
 	AddButtonRow(
 		mainLayout,
-		"Alle auf WoW-Standard",
-		"Zurücksetzen",
+		L["OPT_RESET_ROW"],
+		L["OPT_RESET_BTN"],
 		function()
 			Engine.ResetToDefaults(nil)
 		end,
-		"Setzt alle von EnhancedGFX verwalteten CVars auf die eingebauten Client-Standardwerte zurück."
+		L["OPT_RESET_TIP"]
 	)
 
 	-- ── 2. Automatik & Schutz ───────────────────────────────────────────────
-	AddSectionHeader(mainLayout, "Automatik & Schutz")
+	AddSectionHeader(mainLayout, L["OPT_SEC_AUTO"])
 
 	local loginSetting = Settings.RegisterAddOnSetting(
 		mainCat,
@@ -156,14 +229,10 @@ function Options.Init()
 		"applyOnLogin",
 		db.options,
 		Settings.VarType.Boolean,
-		"Beim Login automatisch anwenden",
+		L["OPT_APPLY_LOGIN"],
 		true
 	)
-	Settings.CreateCheckbox(
-		mainCat,
-		loginSetting,
-		"Wendet alle von dir in EnhancedGFX geänderten oder per Preset gesetzten Werte beim Einloggen automatisch erneut an."
-	)
+	Settings.CreateCheckbox(mainCat, loginSetting, L["OPT_APPLY_LOGIN_TIP"])
 
 	local protectSetting = Settings.RegisterAddOnSetting(
 		mainCat,
@@ -171,14 +240,10 @@ function Options.Init()
 		"protectFromPresets",
 		db.options,
 		Settings.VarType.Boolean,
-		"Gegen Grafik-Presets schützen",
+		L["OPT_PROTECT_PRESETS"],
 		true
 	)
-	Settings.CreateCheckbox(
-		mainCat,
-		protectSetting,
-		"Wenn ein normales WoW-Grafik-Preset (z. B. Qualitätsstufe 1–10) versteckte CVars überschreibt, stellt EnhancedGFX deine gesetzten Werte nach 1 Sekunde wieder her."
-	)
+	Settings.CreateCheckbox(mainCat, protectSetting, L["OPT_PROTECT_PRESETS_TIP"])
 
 	local raidSetting = Settings.RegisterAddOnSetting(
 		mainCat,
@@ -186,22 +251,18 @@ function Options.Init()
 		"applyToRaid",
 		db.options,
 		Settings.VarType.Boolean,
-		"Auch auf Raid-Grafik anwenden",
+		L["OPT_APPLY_RAID"],
 		false
 	)
 	raidSetting:SetValueChangedCallback(function(_, value)
 		if value then
 			local synced = Engine.SyncOverridesToRaid()
 			if synced > 0 then
-				Engine.Print(string.format("%d Einstellung(en) zusätzlich auf Raid-CVars übertragen.", synced))
+				Engine.Print(string.format(L["OPT_RAID_SYNCED_MSG"], synced))
 			end
 		end
 	end)
-	Settings.CreateCheckbox(
-		mainCat,
-		raidSetting,
-		"Spiegelt unterstützte Änderungen automatisch auf die jeweiligen RAID*-CVars (falls getrennte Raid-/Schlachtfeld-Grafikeinstellungen genutzt werden)."
-	)
+	Settings.CreateCheckbox(mainCat, raidSetting, L["OPT_APPLY_RAID_TIP"])
 
 	local chatSetting = Settings.RegisterAddOnSetting(
 		mainCat,
@@ -209,14 +270,10 @@ function Options.Init()
 		"chatFeedback",
 		db.options,
 		Settings.VarType.Boolean,
-		"Statusmeldungen im Chat",
+		L["OPT_CHAT_FEEDBACK"],
 		true
 	)
-	Settings.CreateCheckbox(
-		mainCat,
-		chatSetting,
-		"Zeigt im Chat Hinweise an, wenn Presets angewendet, Werte nach Kampfende nachgeholt oder nach Preset-Wechseln wiederhergestellt werden."
-	)
+	Settings.CreateCheckbox(mainCat, chatSetting, L["OPT_CHAT_FEEDBACK_TIP"])
 
 	local minimapSetting = Settings.RegisterAddOnSetting(
 		mainCat,
@@ -224,7 +281,7 @@ function Options.Init()
 		"showMinimapButton",
 		db.options,
 		Settings.VarType.Boolean,
-		"Minimap-Symbol anzeigen",
+		L["OPT_SHOW_MINIMAP"],
 		true
 	)
 	minimapSetting:SetValueChangedCallback(function(_, value)
@@ -232,17 +289,13 @@ function Options.Init()
 			ns.Minimap.SetShown(value)
 		end
 	end)
-	Settings.CreateCheckbox(
-		mainCat,
-		minimapSetting,
-		"Zeigt das EnhancedGFX-Symbol mit eigenem Logo am Rand der Minimap an (Linksklick: Einstellungen, Rechtsklick: Status, Ziehen: Position)."
-	)
+	Settings.CreateCheckbox(mainCat, minimapSetting, L["OPT_SHOW_MINIMAP_TIP"])
 
 	-- ── 3. Kategorien-Direktzugriff ─────────────────────────────────────────
-	AddSectionHeader(mainLayout, "Kategorien (Direktzugriff)")
+	AddSectionHeader(mainLayout, L["OPT_SEC_CATEGORIES"])
 	for _, catDef in ipairs(ns.CATEGORIES) do
 		local catId = catDef.id
-		AddButtonRow(mainLayout, catDef.name, "Öffnen", function()
+		AddButtonRow(mainLayout, catDef.name, L["OPT_OPEN_BTN"], function()
 			Options.OpenCategory(Options.subCategories[catId])
 		end, catDef.desc)
 	end
@@ -261,7 +314,8 @@ function Options.Init()
 			for _, def in ipairs(ns.CVARS) do
 				if def.category == catDef.id and Engine.IsCVarSupported(def.cvar) then
 					if def.section and def.section ~= lastSection then
-						AddSectionHeader(subLayout, def.section)
+						local secLabel = (ns.SECTION_LABELS and ns.SECTION_LABELS[def.section]) or def.section
+						AddSectionHeader(subLayout, secLabel)
 						lastSection = def.section
 					end
 					RegisterCVarControl(subCat, def)
@@ -316,12 +370,12 @@ end
 
 function Options.OpenCategory(cat)
 	if InCombatLockdown and InCombatLockdown() then
-		ns.Engine.Print("Einstellungsfenster kann im Kampf nicht geöffnet werden (/egfx status, diff, info funktionieren weiter).", true)
+		ns.Engine.Print(L["OPT_COMBAT_OPEN_ERR"], true)
 		return
 	end
 	local target = cat or Options.mainCategory
 	if not (target and Settings and Settings.OpenToCategory) then
-		ns.Engine.Print("Blizzard Settings-Menü ist in diesem Client nicht verfügbar.", true)
+		ns.Engine.Print(L["OPT_SETTINGS_UNAVAILABLE"], true)
 		return
 	end
 	local id = target:GetID()

@@ -1,4 +1,5 @@
 local _, ns = ...
+local L = ns.L
 
 local Engine = {}
 ns.Engine = Engine
@@ -195,7 +196,7 @@ end
 
 local function FormatParsedValue(def, val)
 	if def.type == "checkbox" then
-		return val and "Ein (1)" or "Aus (0)"
+		return val and L["VAL_ON"] or L["VAL_OFF"]
 	end
 	if def.type == "dropdown" then
 		if def.options then
@@ -336,7 +337,7 @@ function Engine.WriteCVarSafe(cvar, rawStr, silent)
 		Engine.pending[cvar] = strVal
 		if not silent and not Engine.combatNotified then
 			Engine.combatNotified = true
-			Engine.Print("Im Kampf gesperrt – Änderungen werden direkt nach Kampfende angewendet.")
+			Engine.Print(L["ENG_COMBAT_LOCK"])
 		end
 		return false, "combat"
 	end
@@ -413,6 +414,9 @@ function Engine.InitDB()
 	if db.backup ~= nil and type(db.backup) ~= "table" then
 		db.backup = nil
 	end
+	if db.userProfile ~= nil and type(db.userProfile) ~= "table" then
+		db.userProfile = nil
+	end
 
 	local sup, unSup = 0, 0
 	for _, def in ipairs(ns.CVARS) do
@@ -473,7 +477,7 @@ function Engine.ApplyAllOverrides(silent)
 		ns.Options.RefreshAllSettings()
 	end
 	if not silent and applied > 0 then
-		Engine.Print(string.format("%d gespeicherte Grafik-Einstellung(en) wiederhergestellt.", applied))
+		Engine.Print(string.format(L["ENG_OVERRIDES_RESTORED"], applied))
 	end
 	return applied, queued
 end
@@ -507,7 +511,7 @@ function Engine.FlushPending()
 		if ns.Options and ns.Options.RefreshAllSettings then
 			ns.Options.RefreshAllSettings()
 		end
-		Engine.Print(string.format("%d ausstehende Grafik-Änderung(en) nach Kampfende angewendet.", applied))
+		Engine.Print(string.format(L["ENG_PENDING_APPLIED"], applied))
 	end
 end
 
@@ -533,19 +537,13 @@ function Engine.ScheduleReapply(delay)
 	end)
 end
 
-function Engine.ApplyPreset(presetId)
-	local preset = ns.PRESET_BY_ID[presetId]
-	if not preset then
-		Engine.Print("Unbekanntes Preset: " .. tostring(presetId), true)
-		return false
-	end
-
+local function ApplyValueMap(valueMap)
 	local applied, queued, skipped = 0, 0, 0
 	for _, def in ipairs(ns.CVARS) do
-		local pVal = preset.values[def.cvar]
-		if pVal ~= nil then
+		local target = valueMap[def.cvar]
+		if target ~= nil then
 			if Engine.IsCVarSupported(def.cvar) then
-				local ok, status = Engine.ApplyManagedCVar(def, pVal, true)
+				local ok, status = Engine.ApplyManagedCVar(def, target, true)
 				if ok then
 					applied = applied + 1
 				elseif status == "combat" then
@@ -563,18 +561,90 @@ function Engine.ApplyPreset(presetId)
 
 	local note = ""
 	if queued > 0 then
-		note = string.format(" (%d nach Kampfende)", queued)
-	elseif skipped > 0 then
-		note = string.format(" (%d in diesem Client nicht verfügbar)", skipped)
+		note = note .. string.format(L["ENG_NOTE_COMBAT"], queued)
 	end
-	Engine.Print(string.format("Preset '%s' aktiv: %d Einstellungen%s.", preset.name, applied, note))
+	if skipped > 0 then
+		note = note .. string.format(L["ENG_NOTE_SKIPPED"], skipped)
+	end
+	return applied, queued, skipped, note
+end
+
+function Engine.ApplyPreset(presetId)
+	local preset = ns.PRESET_BY_ID[presetId]
+	if not preset then
+		Engine.Print(string.format(L["ENG_UNKNOWN_PRESET"], tostring(presetId)), true)
+		return false
+	end
+
+	local applied, _, _, note = ApplyValueMap(preset.values)
+	Engine.Print(string.format(L["ENG_PRESET_APPLIED"], preset.name, applied, note))
+	return true
+end
+
+function Engine.HasUserProfile()
+	local db = Engine.db
+	if not (db and type(db.userProfile) == "table") then
+		return false
+	end
+	for _, def in ipairs(ns.CVARS) do
+		if db.userProfile[def.cvar] ~= nil and Engine.IsCVarSupported(def.cvar) then
+			return true
+		end
+	end
+	return false
+end
+
+function Engine.SaveUserProfile()
+	local db = Engine.db
+	if not db then
+		return false
+	end
+	local profile = {}
+	local count = 0
+	for _, def in ipairs(ns.CVARS) do
+		if Engine.IsCVarSupported(def.cvar) then
+			profile[def.cvar] = Engine.GetCurrentValue(def)
+			count = count + 1
+		end
+	end
+	if count == 0 then
+		Engine.Print(L["ENG_NO_PROFILE"], true)
+		return false
+	end
+	db.userProfile = profile
+	Engine.Print(string.format(L["ENG_PROFILE_SAVED"], count), true)
+	return true
+end
+
+function Engine.LoadUserProfile()
+	local db = Engine.db
+	if not Engine.HasUserProfile() then
+		Engine.Print(L["ENG_NO_PROFILE"], true)
+		return false
+	end
+	local applied, queued, _, note = ApplyValueMap(db.userProfile)
+	if applied == 0 and queued == 0 then
+		Engine.Print(L["ENG_NO_PROFILE"], true)
+		return false
+	end
+	Engine.Print(string.format(L["ENG_PROFILE_LOADED"], applied, note), true)
+	return true
+end
+
+function Engine.DisableWeatherAndFog()
+	local values = ns.WEATHER_FOG_DISABLE_VALUES
+	if type(values) ~= "table" then
+		return false
+	end
+	local applied, _, _, note = ApplyValueMap(values)
+	Engine.Print(string.format(L["ENG_WEATHER_CLEARED"], applied, note), true)
 	return true
 end
 
 function Engine.RestoreBackup()
 	local db = Engine.db
 	if not (db and type(db.backup) == "table") then
-		Engine.Print("Kein Backup gefunden.", true)
+		Engine.Print(L["ENG_NO_BACKUP"], true)
 		return false
 	end
 
@@ -607,9 +677,9 @@ function Engine.RestoreBackup()
 	end
 
 	if queued > 0 then
-		Engine.Print(string.format("Backup wiederhergestellt (%d sofort, %d nach Kampfende).", restored, queued))
+		Engine.Print(string.format(L["ENG_BACKUP_COMBAT"], restored, queued))
 	else
-		Engine.Print(string.format("Ursprüngliche Werte aus Backup wiederhergestellt (%d geändert).", restored))
+		Engine.Print(string.format(L["ENG_BACKUP_DONE"], restored))
 	end
 	return true
 end
@@ -666,9 +736,9 @@ function Engine.ResetToDefaults(categoryId, silent)
 
 	if not silent then
 		if queued > 0 then
-			Engine.Print(string.format("Auf WoW-Standard zurückgesetzt (%d sofort, %d nach Kampfende).", resetCount, queued))
+			Engine.Print(string.format(L["ENG_RESET_COMBAT"], resetCount, queued))
 		else
-			Engine.Print(string.format("Auf WoW-Standard zurückgesetzt (%d geändert).", resetCount))
+			Engine.Print(string.format(L["ENG_RESET_DONE"], resetCount))
 		end
 	end
 	return true
@@ -711,15 +781,16 @@ function Engine.PrintStatus()
 	local db = Engine.db
 	local opt = (db and type(db.options) == "table" and db.options) or {}
 	Engine.Print(string.format(
-		"Unterstützte CVars: %d (übersprungen: %d) | Aktive Overrides: %d",
+		L["ENG_STATUS_LINE1"],
 		Engine.supportedCount or 0,
 		Engine.unsupportedCount or 0,
-		Engine.GetOverrideCount()
+		Engine.GetOverrideCount(),
+		Engine.HasUserProfile() and L["VAL_SHORT_ON"] or L["VAL_SHORT_OFF"]
 	), true)
 	Engine.Print(string.format(
-		"Login-Apply: %s | Preset-Schutz: %s | Raid-Spiegelung: %s",
-		opt.applyOnLogin and "Ein" or "Aus",
-		opt.protectFromPresets and "Ein" or "Aus",
-		opt.applyToRaid and "Ein" or "Aus"
+		L["ENG_STATUS_LINE2"],
+		opt.applyOnLogin and L["VAL_SHORT_ON"] or L["VAL_SHORT_OFF"],
+		opt.protectFromPresets and L["VAL_SHORT_ON"] or L["VAL_SHORT_OFF"],
+		opt.applyToRaid and L["VAL_SHORT_ON"] or L["VAL_SHORT_OFF"]
 	), true)
 end

@@ -1,4 +1,5 @@
 local _, ns = ...
+local L = ns.L
 
 local Engine = ns.Engine
 local Options = ns.Options
@@ -134,11 +135,11 @@ local function ShowTooltip(owner, canDrag)
 	end
 	GameTooltip:SetOwner(owner, "ANCHOR_LEFT")
 	GameTooltip:SetText("|cff00ccffEnhanced|rGFX", 1, 1, 1)
-	GameTooltip:AddLine(string.format("|cffffffffAktive Overrides:|r %d", Engine.GetOverrideCount()))
-	GameTooltip:AddLine("|cffaaaaaaLinksklick: Einstellungen öffnen|r")
-	GameTooltip:AddLine("|cffaaaaaaRechtsklick: Status im Chat anzeigen|r")
+	GameTooltip:AddLine(string.format(L["MM_ACTIVE_OVERRIDES"], Engine.GetOverrideCount()))
+	GameTooltip:AddLine(L["MM_LCLICK"])
+	GameTooltip:AddLine(L["MM_RCLICK"])
 	if canDrag then
-		GameTooltip:AddLine("|cffaaaaaaLinksklick ziehen: Symbol verschieben|r")
+		GameTooltip:AddLine(L["MM_DRAG"])
 	end
 	GameTooltip:Show()
 end

@@ -1,4 +1,5 @@
 local addonName, ns = ...
+local L = ns.L
 
 local Engine = ns.Engine
 local Options = ns.Options
@@ -55,15 +56,18 @@ frame:SetScript("OnEvent", function(self, event, arg1)
 end)
 
 local function PrintHelp()
-	Engine.Print("Befehle:", true)
-	print("  |cff00ccff/egfx|r — Öffnet Optionen -> AddOns -> EnhancedGFX")
-	print("  |cff00ccff/egfx preset <name>|r — Aktiviert: ultra, max, balanced, performance")
-	print("  |cff00ccff/egfx status|r — Zeigt unterstützte CVars, Overrides und Schutzoptionen")
-	print("  |cff00ccff/egfx diff|r — Zeigt alle Werte, die vom WoW-Standard abweichen")
-	print("  |cff00ccff/egfx info <cvar>|r — Erklärt einen CVar inkl. Standard & Empfehlung")
-	print("  |cff00ccff/egfx backup|r — Stellt Ursprungswerte vor EnhancedGFX wieder her")
-	print("  |cff00ccff/egfx reset|r — Setzt alle verwalteten CVars auf WoW-Standard")
-	print("  |cff00ccff/egfx minimap|r — Blendet das Minimap-Symbol ein oder aus")
+	Engine.Print(L["SLASH_HELP_HEADER"], true)
+	print(L["SLASH_HELP_OPEN"])
+	print(L["SLASH_HELP_PRESET"])
+	print(L["SLASH_HELP_SAVE"])
+	print(L["SLASH_HELP_LOAD"])
+	print(L["SLASH_HELP_CLEARWEATHER"])
+	print(L["SLASH_HELP_STATUS"])
+	print(L["SLASH_HELP_DIFF"])
+	print(L["SLASH_HELP_INFO"])
+	print(L["SLASH_HELP_BACKUP"])
+	print(L["SLASH_HELP_RESET"])
+	print(L["SLASH_HELP_MINIMAP"])
 end
 
 local function PrintDiff()
@@ -78,7 +82,7 @@ local function PrintDiff()
 			if rawCur ~= nil and not Engine.AreRawValuesEqual(def, rawCur, targetDef) then
 				diffs = diffs + 1
 				print(string.format(
-					"  |cff88ccff%s|r (%s): |cffffff00%s|r (Standard: %s)",
+					L["SLASH_DIFF_LINE"],
 					def.cvar,
 					def.label,
 					Engine.FormatRawForDisplay(def, rawCur, def.fallbackDefault),
@@ -88,9 +92,9 @@ local function PrintDiff()
 		end
 	end
 	if diffs == 0 then
-		Engine.Print("Alle unterstützten CVars stehen aktuell auf WoW-Standard.", true)
+		Engine.Print(L["SLASH_DIFF_NONE"], true)
 	else
-		Engine.Print(string.format("%d CVar(s) weichen vom WoW-Standard ab.", diffs), true)
+		Engine.Print(string.format(L["SLASH_DIFF_COUNT"], diffs), true)
 	end
 end
 
@@ -98,30 +102,30 @@ local function PrintInfo(query)
 	local lowerQuery = string.lower(query)
 	local def = ns.CVAR_BY_LOWER[lowerQuery]
 	if not def then
-		Engine.Print("Unbekannter CVar: " .. query .. " (Tipp: z. B. /egfx info groundEffectDensity)", true)
+		Engine.Print(string.format(L["SLASH_INFO_UNKNOWN"], query), true)
 		return
 	end
 	local supported = Engine.IsCVarSupported(def.cvar)
 	Engine.Print(string.format("%s (|cff88ccff%s|r)", def.label, def.cvar), true)
 	if def.raidCVar and lowerQuery == string.lower(def.raidCVar) then
-		print("  |cff88ccffHinweis:|r Raid-Spiegel-CVar für " .. def.cvar .. ".")
+		print(string.format(L["SLASH_INFO_RAID_NOTE"], def.cvar))
 	end
 	print("  " .. def.desc)
 	if def.inverted then
-		print("  |cffffcc00Hinweis: Niedrigerer Wert = höhere Qualität/Details!|r")
+		print("  " .. L["TIP_INVERTED_UX"])
 	end
 	if supported then
 		print(string.format(
-			"  Aktuell: |cffffff00%s|r | WoW-Standard: %s | Empfehlung: |cff55ff99%s|r",
+			L["SLASH_INFO_CURRENT"],
 			Engine.FormatForDisplay(def, Engine.GetCurrentValue(def)),
 			Engine.GetRawDefaultDisplay(def),
 			Engine.FormatForDisplay(def, def.recommended)
 		))
 	else
-		print("  |cffff6666In diesem Client nicht verfügbar.|r")
+		print(L["SLASH_INFO_UNSUPPORTED"])
 	end
-	print("  FPS-Einfluss: " .. (ns.FPS_LABELS[def.fpsImpact] or tostring(def.fpsImpact)))
-	print("  Konsole: |cff88ccff/console " .. def.cvar .. " " .. Engine.FormatForCVar(def, def.recommended) .. "|r")
+	print(string.format(L["SLASH_INFO_FPS"], ns.FPS_LABELS[def.fpsImpact] or tostring(def.fpsImpact)))
+	print(string.format(L["SLASH_INFO_CONSOLE"], def.cvar, Engine.FormatForCVar(def, def.recommended)))
 end
 
 SLASH_ENHANCEDGFX1 = "/egfx"
@@ -139,10 +143,16 @@ SlashCmdList["ENHANCEDGFX"] = function(msg)
 
 	if cmd == "preset" then
 		if rest == "" then
-			Engine.Print("Verfügbare Presets: ultra, max, balanced, performance", true)
+			Engine.Print(L["SLASH_PRESET_USAGE"], true)
 		else
 			Engine.ApplyPreset(string.lower(rest))
 		end
+	elseif cmd == "save" or cmd == "speichern" then
+		Engine.SaveUserProfile()
+	elseif cmd == "load" or cmd == "laden" then
+		Engine.LoadUserProfile()
+	elseif cmd == "clearweather" or cmd == "noweather" or cmd == "nofog" then
+		Engine.DisableWeatherAndFog()
 	elseif cmd == "reset" then
 		Engine.ResetToDefaults(nil)
 	elseif cmd == "backup" then
@@ -155,19 +165,19 @@ SlashCmdList["ENHANCEDGFX"] = function(msg)
 		if Options and Options.ToggleMinimap then
 			local nextShown = Options.ToggleMinimap()
 			if nextShown ~= nil then
-				Engine.Print(nextShown and "Minimap-Symbol eingeblendet." or "Minimap-Symbol ausgeblendet.", true)
+				Engine.Print(nextShown and L["SLASH_MINIMAP_SHOWN"] or L["SLASH_MINIMAP_HIDDEN"], true)
 			end
 		end
 	elseif cmd == "info" then
 		if rest == "" then
-			Engine.Print("Verwendung: /egfx info <CVar-Name>", true)
+			Engine.Print(L["SLASH_INFO_USAGE"], true)
 		else
 			PrintInfo(rest)
 		end
 	elseif cmd == "help" or cmd == "?" then
 		PrintHelp()
 	else
-		Engine.Print("Unbekannter Befehl '" .. cmd .. "'.", true)
+		Engine.Print(string.format(L["SLASH_UNKNOWN_CMD"], cmd), true)
 		PrintHelp()
 	end
 end
