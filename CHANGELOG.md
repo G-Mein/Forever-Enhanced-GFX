@@ -1,5 +1,10 @@
 # Changelog - EnhancedGFX
 
+## 1.2.1 - 2026-12-03
+
+### Changed
+- Translated `README.md` and `CHANGELOG.md` to English as the primary documentation language.
+
 ## 1.2.0 - 2026-12-03
 
 ### Added

@@ -7,7 +7,7 @@
 ## Notes-frFR: Paramètres graphiques avancés par curseurs, préréglages, sauvegarde de profil et désactivation météo/brouillard pour WoW Forever.
 ## Notes-ruRU: Расширенные настройки графики с ползунками, пресетами, сохранением профиля и отключением погоды/тумана для WoW Forever.
 ## Author: G-Mein
-## Version: 1.2.0
+## Version: 1.2.1
 ## X-Website: https://github.com/G-Mein/Forever-Enhanced-GFX
 # ## X-Curse-Project-ID: YOUR_PROJECT_ID
 ## IconTexture: Interface\AddOns\EnhancedGFX\logo
