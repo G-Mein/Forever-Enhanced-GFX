@@ -1,0 +1,16 @@
+## Interface: 16001
+## Title: |cff00ccffEnhanced|rGFX
+## Notes: Erweiterte Grafikeinstellungen per Schieberegler mit Erklärungen für WoW Forever.
+## Author: EnhancedGFX
+## Version: 1.1.0
+## IconTexture: Interface\AddOns\EnhancedGFX\logo
+## AddonCompartmentFunc: EnhancedGFX_OnAddonCompartmentClick
+## AddonCompartmentFuncOnEnter: EnhancedGFX_OnAddonCompartmentEnter
+## AddonCompartmentFuncOnLeave: EnhancedGFX_OnAddonCompartmentLeave
+## SavedVariables: EnhancedGFXDB
+
+Data.lua
+Engine.lua
+Options.lua
+Minimap.lua
+EnhancedGFX.lua
